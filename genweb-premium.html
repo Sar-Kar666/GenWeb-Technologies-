@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenWeb Technologies — High-Speed Landing Page Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#FBFAF7;            /* warm porcelain */
+  --surface:#FFFFFF;
+  --ink:#0E1420;           /* deep ink navy */
+  --ink-60:rgba(14,20,32,.62);
+  --ink-40:rgba(14,20,32,.42);
+  --hairline:rgba(14,20,32,.1);
+  --accent:#E4590F;        /* single refined orange */
+  --accent-soft:rgba(228,89,15,.08);
+  --sky:#3B82F6;
+  --radius:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden;font-size:16px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-weight:800;letter-spacing:-.03em;line-height:1.05}
+a{text-decoration:none;color:inherit}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+.container{max-width:1180px;margin:0 auto;padding:0 32px}
+::selection{background:var(--accent);color:#fff}
+section{scroll-margin-top:86px}
+
+/* grain */
+body::after{content:'';position:fixed;inset:0;z-index:999;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ambient blobs */
+.blob{position:fixed;border-radius:50%;filter:blur(110px);z-index:-1;pointer-events:none}
+.blob.b1{width:560px;height:560px;background:rgba(59,130,246,.13);top:-160px;right:-140px}
+.blob.b2{width:480px;height:480px;background:rgba(228,89,15,.09);bottom:-140px;left:-120px}
+
+/* ---------- NAV ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:background .35s,border-color .35s,backdrop-filter .35s;border-bottom:1px solid transparent}
+nav.scrolled{background:rgba(251,250,247,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:var(--hairline)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.wordmark{font-weight:800;font-size:1.05rem;letter-spacing:.02em}
+.wordmark sup{font-size:.55em;color:var(--accent);font-weight:700}
+.nav-links{display:flex;gap:34px;font-size:.86rem;font-weight:600;color:var(--ink-60)}
+.nav-links a{transition:color .2s;position:relative;padding-bottom:4px}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:0;width:0;height:1.5px;background:var(--accent);transition:width .3s cubic-bezier(.22,.9,.3,1)}
+.nav-links a.active{color:var(--ink)}
+.nav-links a.active::after{width:100%}
+.nav-cta{font-size:.86rem;font-weight:700;border:1px solid var(--ink);padding:11px 24px;border-radius:999px;transition:all .25s;display:inline-flex;align-items:center;gap:8px}
+.nav-cta:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:860px){.nav-links{display:none}}
+
+/* ---------- HERO ---------- */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden}
+#three-canvas{position:absolute;inset:0;z-index:0}
+.hero-content{position:relative;z-index:2;padding:150px 0 100px;width:100%}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-60);margin-bottom:34px}
+.eyebrow::before{content:'';width:36px;height:1px;background:var(--accent)}
+.hero-title{font-size:clamp(2.9rem,7.2vw,5.6rem);max-width:14ch}
+.hero-title .serif{color:var(--accent);font-size:1.04em}
+.hero-sub{font-size:1.08rem;color:var(--ink-60);max-width:480px;line-height:1.7;margin:32px 0 42px;font-weight:500}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn-solid{background:var(--ink);color:var(--bg);padding:17px 34px;border-radius:999px;font-weight:700;font-size:.94rem;
+  display:inline-flex;align-items:center;gap:10px;transition:all .3s cubic-bezier(.22,.9,.3,1);border:1px solid var(--ink)}
+.btn-solid .arr{transition:transform .3s}
+.btn-solid:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-2px);box-shadow:0 16px 34px rgba(228,89,15,.28)}
+.btn-solid:hover .arr{transform:translateX(4px)}
+.btn-line{padding:17px 30px;border-radius:999px;font-weight:700;font-size:.94rem;border:1px solid var(--hairline);color:var(--ink);
+  display:inline-flex;align-items:center;gap:10px;transition:all .25s;background:rgba(255,255,255,.5);backdrop-filter:blur(6px)}
+.btn-line:hover{border-color:var(--ink)}
+.hero-meta{display:flex;margin-top:70px;border-top:1px solid var(--hairline);max-width:640px}
+.hm{padding:22px 34px 0 0;margin-right:34px;border-right:1px solid var(--hairline)}
+.hm:last-child{border-right:none}
+.hm .n{font-size:1.9rem;font-weight:800;letter-spacing:-.03em}
+.hm .n em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--accent)}
+.hm .l{font-size:.74rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-40);margin-top:4px}
+@media(max-width:640px){.hm{padding-right:18px;margin-right:18px}.hm .n{font-size:1.4rem}}
+
+/* ---------- MARQUEE ---------- */
+.marquee{border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);padding:20px 0;overflow:hidden;background:rgba(255,255,255,.55)}
+.marquee-track{display:flex;gap:56px;width:max-content;animation:scrollX 30s linear infinite;font-size:.84rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-60);white-space:nowrap}
+.marquee-track span i{font-style:normal;color:var(--accent);margin-right:56px}
+@keyframes scrollX{to{transform:translateX(-50%)}}
+
+/* ---------- SECTIONS ---------- */
+section{padding:130px 0;position:relative}
+.sec-label{display:flex;align-items:baseline;gap:20px;border-bottom:1px solid var(--hairline);padding-bottom:22px;margin-bottom:64px}
+.sec-label .idx{font-family:'Instrument Serif',serif;font-style:italic;font-size:1rem;color:var(--accent)}
+.sec-label .t{font-size:.74rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-60)}
+.sec-title{font-size:clamp(2.1rem,4.6vw,3.4rem);max-width:18ch;margin-bottom:16px}
+.sec-title .serif{color:var(--accent)}
+.sec-sub{color:var(--ink-60);font-size:1.02rem;line-height:1.7;max-width:520px;font-weight:500}
+.sec-head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:64px;flex-wrap:wrap}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(36px);filter:blur(6px);transition:opacity .9s cubic-bezier(.22,.9,.3,1),transform .9s cubic-bezier(.22,.9,.3,1),filter .9s}
+.reveal.in{opacity:1;transform:none;filter:none}
+
+/* ---------- PRICING ---------- */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:stretch}
+.price-card{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);padding:44px 38px;display:flex;flex-direction:column;
+  transition:transform .4s cubic-bezier(.22,.9,.3,1),box-shadow .4s,border-color .4s;position:relative}
+.price-card:hover{transform:translateY(-8px);box-shadow:0 30px 60px -20px rgba(14,20,32,.14);border-color:rgba(14,20,32,.18)}
+.price-card .plan{font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-60);margin-bottom:26px}
+.price-card .amount{font-size:3rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.price-card .amount .per{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:1.05rem;color:var(--ink-40);letter-spacing:0;margin-left:8px}
+.price-card .desc{color:var(--ink-60);font-size:.92rem;line-height:1.65;margin:18px 0 30px;font-weight:500}
+.price-card ul{list-style:none;display:grid;gap:15px;margin-bottom:38px;flex:1}
+.price-card li{display:flex;gap:12px;font-size:.93rem;font-weight:500;align-items:flex-start;line-height:1.5}
+.price-card li svg{flex-shrink:0;margin-top:3px}
+.price-card .card-btn{text-align:center;padding:15px;border-radius:999px;font-weight:700;font-size:.9rem;border:1px solid var(--ink);transition:all .25s}
+.price-card .card-btn:hover{background:var(--ink);color:var(--bg)}
+/* featured dark card */
+.price-card.featured{background:var(--ink);border-color:var(--ink);color:#F4F2EC}
+.price-card.featured .plan{color:rgba(244,242,236,.6)}
+.price-card.featured .plan::after{content:'MOST POPULAR';float:right;color:var(--bg);background:var(--accent);padding:4px 12px;border-radius:999px;font-size:.62rem;letter-spacing:.14em}
+.price-card.featured .amount{color:#fff}
+.price-card.featured .amount .per{color:rgba(244,242,236,.5)}
+.price-card.featured .desc{color:rgba(244,242,236,.66)}
+.price-card.featured li{color:rgba(244,242,236,.9)}
+.price-card.featured .card-btn{background:var(--accent);border-color:var(--accent);color:#fff}
+.price-card.featured .card-btn:hover{background:#fff;border-color:#fff;color:var(--ink)}
+.price-card.featured:hover{box-shadow:0 34px 70px -18px rgba(14,20,32,.4)}
+
+/* ---------- PORTFOLIO ---------- */
+.folio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.folio-card{border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;background:var(--surface);
+  transition:transform .4s cubic-bezier(.22,.9,.3,1),box-shadow .4s;display:block}
+.folio-card:hover{transform:translateY(-8px);box-shadow:0 30px 60px -20px rgba(14,20,32,.16)}
+.folio-visual{height:230px;position:relative;overflow:hidden}
+.folio-visual .grad{position:absolute;inset:0;transition:transform .6s cubic-bezier(.22,.9,.3,1)}
+.folio-card:hover .folio-visual .grad{transform:scale(1.06)}
+.fv1{background:linear-gradient(135deg,#DBEAFE,#93C5FD 55%,#3B82F6)}
+.fv2{background:linear-gradient(135deg,#FFEDD5,#FDBA74 55%,#E4590F)}
+.fv3{background:linear-gradient(135deg,#D1FAE5,#6EE7B7 55%,#0D9488)}
+.folio-visual .chrome{position:absolute;left:34px;right:34px;bottom:-14px;top:56px;background:rgba(255,255,255,.92);border-radius:14px 14px 0 0;
+  box-shadow:0 -8px 40px rgba(14,20,32,.14);padding:14px 18px}
+.chrome .dots{display:flex;gap:6px;margin-bottom:12px}
+.chrome .dots i{width:8px;height:8px;border-radius:50%;background:rgba(14,20,32,.14)}
+.chrome .bar{height:9px;border-radius:5px;background:rgba(14,20,32,.1);margin-bottom:8px}
+.chrome .bar.short{width:55%}
+.chrome .bar.mid{width:78%}
+.folio-info{padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.folio-info h3{font-size:1.12rem;letter-spacing:-.02em;margin-bottom:4px}
+.folio-info p{font-size:.82rem;color:var(--ink-40);font-weight:600}
+.folio-info .go{width:44px;height:44px;border-radius:50%;border:1px solid var(--hairline);display:grid;place-items:center;flex-shrink:0;transition:all .3s}
+.folio-card:hover .go{background:var(--ink);border-color:var(--ink)}
+.folio-card:hover .go svg{stroke:#fff;transform:rotate(45deg)}
+.folio-info .go svg{transition:all .3s;stroke:var(--ink)}
+
+/* ---------- EXTENDED SERVICES (price list rows) ---------- */
+#services{background:var(--surface);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+.svc-group{margin-bottom:66px}
+.svc-group:last-of-type{margin-bottom:0}
+.svc-group-head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.svc-group-head .gi{width:44px;height:44px;border-radius:12px;border:1px solid var(--hairline);display:grid;place-items:center;background:var(--bg)}
+.svc-group-head h3{font-size:1.3rem;letter-spacing:-.02em}
+.svc-group-head .cnt{font-family:'Instrument Serif',serif;font-style:italic;color:var(--ink-40);font-size:.95rem;margin-left:auto}
+.svc-row{display:grid;grid-template-columns:1fr auto auto;gap:24px;align-items:center;padding:22px 6px;border-bottom:1px solid var(--hairline);
+  transition:background .25s,padding-left .25s}
+.svc-row:hover{background:var(--accent-soft);padding-left:16px}
+.svc-row .sn{font-weight:700;font-size:1rem;letter-spacing:-.01em}
+.svc-row .sf{font-size:.8rem;color:var(--ink-40);font-weight:600;margin-top:2px}
+.svc-row .old{font-size:.84rem;color:var(--ink-40);text-decoration:line-through;font-weight:500;justify-self:end}
+.svc-row .pr{font-weight:800;font-size:1.05rem;letter-spacing:-.02em;justify-self:end;min-width:110px;text-align:right}
+.svc-row .pr em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:.85em;color:var(--accent)}
+@media(max-width:560px){.svc-row{grid-template-columns:1fr auto}.svc-row .old{display:none}}
+
+/* partner split */
+.partner{margin-top:80px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:820px){.partner{grid-template-columns:1fr}}
+.partner-card{border-radius:var(--radius);padding:46px 42px;position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.22,.9,.3,1)}
+.partner-card:hover{transform:translateY(-6px)}
+.partner-card .ptag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  padding:7px 16px;border-radius:999px;margin-bottom:22px}
+.partner-card h3{font-size:1.7rem;letter-spacing:-.03em;margin-bottom:14px}
+.partner-card h3 .serif{font-size:1.05em}
+.partner-card p{font-size:.95rem;line-height:1.7;margin-bottom:30px;font-weight:500}
+.partner-card .pbtn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:.9rem;padding:14px 28px;border-radius:999px;
+  cursor:pointer;font-family:'Manrope';border:none;transition:all .25s}
+.pk-dark{background:var(--ink);color:#F4F2EC}
+.pk-dark .ptag{background:rgba(228,89,15,.18);color:#FF8A4C}
+.pk-dark h3{color:#fff}
+.pk-dark p{color:rgba(244,242,236,.66)}
+.pk-dark .pbtn{background:var(--accent);color:#fff}
+.pk-dark .pbtn:hover{background:#fff;color:var(--ink)}
+.pk-dark .serif{color:#FF8A4C}
+.pk-light{background:var(--bg);border:1px solid var(--hairline)}
+.pk-light .ptag{background:var(--accent-soft);color:var(--accent)}
+.pk-light p{color:var(--ink-60)}
+.pk-light .pbtn{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.pk-light .pbtn:hover{background:var(--ink);color:var(--bg)}
+.pk-light .serif{color:var(--accent)}
+.partner-card .ring{position:absolute;width:300px;height:300px;border-radius:50%;border:1px solid rgba(228,89,15,.25);top:-140px;right:-110px}
+.partner-card .ring::after{content:'';position:absolute;inset:36px;border-radius:50%;border:1px solid rgba(228,89,15,.16)}
+
+/* ---------- WHY ---------- */
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--hairline);border-left:1px solid var(--hairline)}
+@media(max-width:900px){.why-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){.why-grid{grid-template-columns:1fr}}
+.why-cell{padding:42px 36px;border-right:1px solid var(--hairline);border-bottom:1px solid var(--hairline);transition:background .3s;position:relative}
+.why-cell:hover{background:var(--surface)}
+.why-cell .wnum{font-family:'Instrument Serif',serif;font-style:italic;color:var(--ink-40);font-size:.9rem;position:absolute;top:20px;right:24px;transition:color .3s}
+.why-cell:hover .wnum{color:var(--accent)}
+.why-cell .wico{margin-bottom:22px}
+.why-cell h4{font-size:1.08rem;letter-spacing:-.02em;margin-bottom:10px}
+.why-cell p{color:var(--ink-60);font-size:.9rem;line-height:1.65;font-weight:500}
+
+/* ---------- PROCESS ---------- */
+.process{display:flex;margin-top:70px;border-top:1px solid var(--hairline);flex-wrap:wrap}
+.step{flex:1;min-width:150px;padding:34px 26px 0 0;margin-right:26px;position:relative}
+.step::before{content:'';position:absolute;top:-1px;left:0;width:0;height:2px;background:var(--accent);transition:width .8s cubic-bezier(.22,.9,.3,1) .2s}
+.step.in::before{width:calc(100% - 26px)}
+.step .sidx{font-family:'Instrument Serif',serif;font-style:italic;font-size:1.5rem;color:var(--accent)}
+.step h5{font-size:1rem;margin-top:10px;letter-spacing:-.01em}
+.step p{font-size:.82rem;color:var(--ink-40);font-weight:500;margin-top:6px;line-height:1.5}
+
+/* ---------- STATS ---------- */
+#stats{padding:0 0 130px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:1px solid var(--hairline)}
+.stat{padding:52px 30px 0 0;border-right:1px solid var(--hairline);margin-right:30px}
+.stat:last-child{border-right:none}
+.stat .val{font-size:clamp(3rem,6vw,4.6rem);font-weight:800;letter-spacing:-.05em;line-height:1}
+.stat .val em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--accent);font-size:.6em}
+.stat .lb{font-size:.74rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-40);margin-top:12px}
+@media(max-width:640px){.stat{border-right:none;margin-right:0}}
+
+/* ---------- CONTACT ---------- */
+#contact{background:var(--ink);color:#F4F2EC;border-radius:40px 40px 0 0}
+#contact .sec-label{border-bottom-color:rgba(244,242,236,.14)}
+#contact .sec-label .t{color:rgba(244,242,236,.55)}
+.contact-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:70px;align-items:start}
+@media(max-width:880px){.contact-wrap{grid-template-columns:1fr}}
+.contact-title{font-size:clamp(2.6rem,6vw,4.4rem);color:#fff;letter-spacing:-.04em}
+.contact-title .serif{color:#FF8A4C}
+#contact .sec-sub{color:rgba(244,242,236,.6);margin-top:22px}
+.wa-btn{display:inline-flex;align-items:center;gap:12px;margin-top:40px;background:var(--accent);color:#fff;font-weight:700;
+  padding:18px 36px;border-radius:999px;font-size:.95rem;transition:all .3s}
+.wa-btn:hover{background:#fff;color:var(--ink);transform:translateY(-2px)}
+.socials{display:flex;gap:12px;margin-top:28px}
+.socials a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.78rem;letter-spacing:.04em;
+  border:1px solid rgba(244,242,236,.22);color:rgba(244,242,236,.8);transition:all .25s}
+.socials a:hover{background:#fff;color:var(--ink);border-color:#fff}
+.c-list{border-top:1px solid rgba(244,242,236,.14)}
+.c-item{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 0;border-bottom:1px solid rgba(244,242,236,.14)}
+.c-item .cl{font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,242,236,.45)}
+.c-item .cv{font-weight:600;font-size:1rem;color:#fff;text-align:right}
+.c-item a.cv:hover{color:#FF8A4C}
+
+/* ---------- FOOTER ---------- */
+footer{background:var(--ink);color:rgba(244,242,236,.5);padding:90px 0 40px}
+.giant{font-size:clamp(3.4rem,11vw,9.5rem);font-weight:800;letter-spacing:-.05em;color:rgba(244,242,236,.08);line-height:.95;
+  user-select:none;white-space:nowrap;overflow:hidden}
+.giant em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:rgba(228,89,15,.3)}
+.foot-row{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-top:50px;padding-top:34px;border-top:1px solid rgba(244,242,236,.12);
+  font-size:.84rem;font-weight:500}
+.foot-row a:hover{color:#fff}
+.foot-links{display:flex;gap:26px;flex-wrap:wrap}
+
+/* ---------- MODAL ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(14,20,32,.6);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg);border-radius:28px;max-width:620px;width:100%;max-height:84vh;overflow-y:auto;padding:48px;position:relative;
+  animation:modalIn .4s cubic-bezier(.22,.9,.3,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+.modal .m-eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:block}
+.modal h3{font-size:1.8rem;letter-spacing:-.03em;margin-bottom:22px}
+.modal h3 .serif{color:var(--accent)}
+.modal p{line-height:1.8;color:var(--ink-60);margin-bottom:16px;font-size:.95rem;font-weight:500}
+.modal p strong{color:var(--ink)}
+.modal h4{margin:26px 0 12px;font-size:1rem;letter-spacing:-.01em}
+.modal ul{margin:0 0 16px 0;display:grid;gap:10px;list-style:none}
+.modal li{display:flex;gap:12px;font-size:.93rem;line-height:1.6;color:var(--ink-60);font-weight:500}
+.modal li::before{content:'';flex-shrink:0;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:9px}
+.modal .close-x{position:absolute;top:20px;right:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--hairline);cursor:pointer;
+  background:transparent;color:var(--ink);font-size:1rem;transition:all .25s}
+.modal .close-x:hover{background:var(--ink);color:var(--bg);transform:rotate(90deg)}
+.modal .apply{display:inline-flex;background:var(--ink);color:var(--bg);font-weight:700;padding:15px 32px;border-radius:999px;margin-top:14px;font-size:.9rem;transition:background .25s}
+.modal .apply:hover{background:var(--accent)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none;filter:none}
+  .marquee-track{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="#hero" class="wordmark">GENWEB<sup>®</sup> TECHNOLOGIES</a>
+    <div class="nav-links">
+      <a href="#pricing">Service Cost</a>
+      <a href="#portfolio">Our Work</a>
+      <a href="#services">Extended Solutions</a>
+      <a href="#why">Why Choose Us</a>
+    </div>
+    <a href="#contact" class="nav-cta">Consultation Brief
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M8 7h9v9"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="three-canvas"></div>
+  <div class="container hero-content" id="heroContent">
+    <div class="eyebrow">High-Speed Architecture Deployments</div>
+    <h1 class="hero-title">High-speed landing pages, <span class="serif">engineered to convert.</span></h1>
+    <p class="hero-sub">We build hyper-optimized, high-conversion websites, deploy targeted digital sales funnel assets, and accelerate your brand's digital engineering speed.</p>
+    <div class="hero-btns">
+      <a href="#pricing" class="btn-solid">View Service Costs <span class="arr">→</span></a>
+      <a href="#portfolio" class="btn-line">Browse Live Work</a>
+    </div>
+    <div class="hero-meta">
+      <div class="hm"><div class="n"><span data-count="50">0</span><em>+</em></div><div class="l">Projects</div></div>
+      <div class="hm"><div class="n"><span data-count="40">0</span><em>+</em></div><div class="l">Happy Clients</div></div>
+      <div class="hm"><div class="n"><span data-count="25">0</span><em>+</em></div><div class="l">Brands</div></div>
+      <div class="hm"><div class="n"><span data-count="3">0</span><em>+</em></div><div class="l">Years</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track" id="marqueeTrack">
+    <span>Landing Pages <i>·</i> E-Commerce <i>·</i> Brand Identity <i>·</i> Digital Marketing <i>·</i> Meta Ads <i>·</i> Social Media Management <i>·</i> </span>
+    <span>Landing Pages <i>·</i> E-Commerce <i>·</i> Brand Identity <i>·</i> Digital Marketing <i>·</i> Meta Ads <i>·</i> Social Media Management <i>·</i> </span>
+  </div>
+</div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="sec-label reveal"><span class="idx">( 01 )</span><span class="t">Website Making Plans</span></div>
+    <div class="sec-head-row reveal">
+      <h2 class="sec-title">Our website <span class="serif">service cost</span></h2>
+      <p class="sec-sub">Transparent tiers engineered for every stage of your business growth.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <div class="plan">Basic Landing Page</div>
+        <div class="amount">₹5,000<span class="per">/ setup</span></div>
+        <p class="desc">Ideal basic web structural configuration layout setup tiers.</p>
+        <ul>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E4590F" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>1 single core landing setup</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E4590F" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>Standard shared server routing</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E4590F" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>Basic email contact pipeline form</li>
+        </ul>
+        <a href="#contact" class="card-btn">Get Started</a>
+      </div>
+      <div class="price-card featured reveal" style="transition-delay:.1s">
+        <div class="plan">Premium Landing Page</div>
+        <div class="amount">₹15,000<span class="per">/ package</span></div>
+        <p class="desc">Comprehensive dynamic system packages for scaling enterprises.</p>
+        <ul>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF8A4C" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>Premium multi-page custom web deployment</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF8A4C" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>Integrated marketing ecosystem</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF8A4C" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>Dedicated point manager access</li>
+        </ul>
+        <a href="#contact" class="card-btn">Select Strategy</a>
+      </div>
+      <div class="price-card reveal" style="transition-delay:.2s">
+        <div class="plan">Enterprise</div>
+        <div class="amount">Custom<span class="per">/ pricing</span></div>
+        <p class="desc">Custom automated architectures designed for custom platforms.</p>
+        <ul>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E4590F" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>Full e-commerce checkout logistics</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E4590F" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>Advanced continuous tracking APIs</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E4590F" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>24/7 dedicated infrastructure maintenance</li>
+        </ul>
+        <a href="#contact" class="card-btn">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio" style="padding-top:0">
+  <div class="container">
+    <div class="sec-label reveal"><span class="idx">( 02 )</span><span class="t">Live Architecture Designs</span></div>
+    <div class="sec-head-row reveal">
+      <h2 class="sec-title">Selected <span class="serif">work</span></h2>
+      <p class="sec-sub">Explore live deployments crafted for real brands.</p>
+    </div>
+    <div class="folio-grid">
+      <a href="https://lekhoktripura.netlify.app" target="_blank" rel="noopener" class="folio-card reveal">
+        <div class="folio-visual"><div class="grad fv1"></div>
+          <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="bar mid"></div><div class="bar short"></div><div class="bar"></div></div>
+        </div>
+        <div class="folio-info">
+          <div><h3>Lekhok Tripura</h3><p>lekhoktripura.netlify.app</p></div>
+          <span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+        </div>
+      </a>
+      <a href="https://sibinhr.netlify.app/" target="_blank" rel="noopener" class="folio-card reveal" style="transition-delay:.1s">
+        <div class="folio-visual"><div class="grad fv2"></div>
+          <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="bar short"></div><div class="bar"></div><div class="bar mid"></div></div>
+        </div>
+        <div class="folio-info">
+          <div><h3>SIBIN HR Recruitment</h3><p>sibinhr.netlify.app</p></div>
+          <span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+        </div>
+      </a>
+      <a href="https://ritvikkchakraborty.netlify.app/" target="_blank" rel="noopener" class="folio-card reveal" style="transition-delay:.2s">
+        <div class="folio-visual"><div class="grad fv3"></div>
+          <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="bar mid"></div><div class="bar"></div><div class="bar short"></div></div>
+        </div>
+        <div class="folio-info">
+          <div><h3>Author Personal Website</h3><p>ritvikkchakraborty.netlify.app</p></div>
+          <span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- EXTENDED SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="sec-label reveal"><span class="idx">( 03 )</span><span class="t">Ecosystem Scaling · We Also Provide</span></div>
+    <div class="sec-head-row reveal">
+      <h2 class="sec-title">Extended <span class="serif">solutions</span></h2>
+      <p class="sec-sub">GenWeb Technologies — premium digital solutions. Excellence in digital engineering.</p>
+    </div>
+
+    <div class="svc-group reveal">
+      <div class="svc-group-head">
+        <span class="gi"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#E4590F" stroke-width="1.8"><circle cx="13.5" cy="6.5" r="2.5"/><path d="M17 21l-5-9-9 9zM21 21l-4-7"/></svg></span>
+        <h3>Graphic Designing</h3><span class="cnt">6 services</span>
+      </div>
+      <div class="svc-row"><div><div class="sn">Logo Design</div><div class="sf">PNG, JPG</div></div><span class="old">₹999</span><span class="pr">₹499</span></div>
+      <div class="svc-row"><div><div class="sn">Poster Design</div><div class="sf">JPG</div></div><span class="old">₹199</span><span class="pr">₹99</span></div>
+      <div class="svc-row"><div><div class="sn">Visiting Card</div><div class="sf">JPG</div></div><span class="old">₹199</span><span class="pr">₹99</span></div>
+      <div class="svc-row"><div><div class="sn">Menu / Catalog</div><div class="sf">PDF, PNG</div></div><span class="old">₹199</span><span class="pr">₹129</span></div>
+      <div class="svc-row"><div><div class="sn">Digital Menu (QR)</div><div class="sf">Scan &amp; get menu</div></div><span class="old">₹399</span><span class="pr">₹249</span></div>
+      <div class="svc-row"><div><div class="sn">Flex Banner</div><div class="sf">Print-ready PDF</div></div><span class="old">₹199</span><span class="pr">₹129</span></div>
+    </div>
+
+    <div class="svc-group reveal">
+      <div class="svc-group-head">
+        <span class="gi"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#E4590F" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+        <h3>Digital Marketing</h3><span class="cnt">4 services</span>
+      </div>
+      <div class="svc-row"><div><div class="sn">Meta Ads</div><div class="sf">Facebook &amp; Instagram</div></div><span class="old"></span><span class="pr">30% <em>ad budget</em></span></div>
+      <div class="svc-row"><div><div class="sn">Google Business Profile</div><div class="sf">Search &amp; Maps</div></div><span class="old"></span><span class="pr">₹299 <em>/ business</em></span></div>
+      <div class="svc-row"><div><div class="sn">E-commerce Listing</div><div class="sf">Amazon, Flipkart, Meesho</div></div><span class="old"></span><span class="pr">₹49 <em>/ product</em></span></div>
+      <div class="svc-row"><div><div class="sn">Social Media Management</div><div class="sf">Leads / engagement</div></div><span class="old"></span><span class="pr">₹999 <em>/ month</em></span></div>
+    </div>
+
+    <div class="svc-group reveal">
+      <div class="svc-group-head">
+        <span class="gi"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#E4590F" stroke-width="1.8"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg></span>
+        <h3>Website Development</h3><span class="cnt">3 services</span>
+      </div>
+      <div class="svc-row"><div><div class="sn">Basic Landing Page</div><div class="sf">Professional &amp; fast</div></div><span class="old"></span><span class="pr">₹4,999<em>+</em></span></div>
+      <div class="svc-row"><div><div class="sn">Premium Landing Page</div><div class="sf">UI/UX, SEO, lead generation</div></div><span class="old"></span><span class="pr">₹14,999<em>+</em></span></div>
+      <div class="svc-row"><div><div class="sn">E-commerce Website</div><div class="sf">Full store &amp; payments</div></div><span class="old"></span><span class="pr">₹30K – ₹1L</span></div>
+    </div>
+
+    <div class="partner">
+      <div class="partner-card pk-dark reveal">
+        <div class="ring"></div>
+        <span class="ptag">Zero Upfront Cost</span>
+        <h3>E-Com <span class="serif">Partner</span></h3>
+        <p>We only take 7% of your profit. Complete turn-key business setup — website, logistics, pipeline.</p>
+        <button class="pbtn" onclick="openModal()">See How It Works →</button>
+      </div>
+      <div class="partner-card pk-light reveal" style="transition-delay:.1s">
+        <div class="ring"></div>
+        <span class="ptag">Retention Systems</span>
+        <h3>Social Media <span class="serif">Management</span></h3>
+        <p>Sustained audience retention systems featuring professional custom poster productions.</p>
+        <button class="pbtn" onclick="location.href='#contact'">Get Started →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why">
+  <div class="container">
+    <div class="sec-label reveal"><span class="idx">( 04 )</span><span class="t">Value Strategy</span></div>
+    <div class="sec-head-row reveal">
+      <h2 class="sec-title">Why choose <span class="serif">GenWeb</span></h2>
+    </div>
+    <div class="why-grid reveal">
+      <div class="why-cell"><span class="wnum">i.</span>
+        <div class="wico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E1420" stroke-width="1.6"><path d="M21 12a8 8 0 10-3.2 6.4L21 20l-.9-3.1A7.9 7.9 0 0021 12z"/></svg></div>
+        <h4>Free Consultation</h4><p>Structured growth blueprints completely free of upfront analytical costs.</p></div>
+      <div class="why-cell"><span class="wnum">ii.</span>
+        <div class="wico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E1420" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></div>
+        <h4>No Setup Fee</h4><p>Zero entry point boundaries for initializing full project launch processes.</p></div>
+      <div class="why-cell"><span class="wnum">iii.</span>
+        <div class="wico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E1420" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></div>
+        <h4>Dedicated Manager</h4><p>One point of structural coordination metrics across lifetime.</p></div>
+      <div class="why-cell"><span class="wnum">iv.</span>
+        <div class="wico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E1420" stroke-width="1.6"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></div>
+        <h4>Fast Delivery</h4><p>Optimized agile development deployment cycles maintaining code integrity.</p></div>
+      <div class="why-cell"><span class="wnum">v.</span>
+        <div class="wico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E1420" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="#0E1420"/></svg></div>
+        <h4>Result Driven</h4><p>Strict analytical frameworks maximizing revenue conversions.</p></div>
+      <div class="why-cell"><span class="wnum">vi.</span>
+        <div class="wico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E1420" stroke-width="1.6"><path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h4>Transparent Pricing</h4><p>Clear breakdown parameters free from hidden billing additions.</p></div>
+    </div>
+
+    <div class="sec-head-row reveal" style="margin-top:110px;margin-bottom:0">
+      <h2 class="sec-title" style="font-size:clamp(1.6rem,3vw,2.2rem)">Our strategic <span class="serif">delivery method</span></h2>
+    </div>
+    <div class="process">
+      <div class="step reveal"><div class="sidx">01.</div><h5>Discussion</h5><p>Understand your goals</p></div>
+      <div class="step reveal" style="transition-delay:.08s"><div class="sidx">02.</div><h5>Planning</h5><p>Map the strategy</p></div>
+      <div class="step reveal" style="transition-delay:.16s"><div class="sidx">03.</div><h5>Design</h5><p>Craft the interface</p></div>
+      <div class="step reveal" style="transition-delay:.24s"><div class="sidx">04.</div><h5>Development</h5><p>Engineer &amp; deploy</p></div>
+      <div class="step reveal" style="transition-delay:.32s"><div class="sidx">05.</div><h5>Marketing</h5><p>Drive qualified traffic</p></div>
+      <div class="step reveal" style="transition-delay:.4s"><div class="sidx">06.</div><h5>Growth</h5><p>Measure &amp; scale</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="container">
+    <div class="stats-row reveal">
+      <div class="stat"><div class="val"><span data-count="50">0</span><em>+</em></div><div class="lb">Projects</div></div>
+      <div class="stat"><div class="val"><span data-count="40">0</span><em>+</em></div><div class="lb">Happy Clients</div></div>
+      <div class="stat"><div class="val"><span data-count="25">0</span><em>+</em></div><div class="lb">Brands</div></div>
+      <div class="stat"><div class="val"><span data-count="3">0</span><em>+</em></div><div class="lb">Years Experience</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="sec-label reveal"><span class="idx" style="color:#FF8A4C">( 05 )</span><span class="t">Project Initiation</span></div>
+    <div class="contact-wrap">
+      <div class="reveal">
+        <h2 class="contact-title">Let's build <span class="serif">something fast.</span></h2>
+        <p class="sec-sub">Do not miss the opportunity to boost your business.</p>
+        <a href="https://wa.me/918258892262" target="_blank" rel="noopener" class="wa-btn">Chat on WhatsApp
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+        <div class="socials">
+          <a href="https://www.facebook.com/share/1ABTkdfXaL/" target="_blank" rel="noopener" title="Facebook">FB</a>
+          <a href="https://www.instagram.com/genwebtechnologies/" target="_blank" rel="noopener" title="Instagram">IG</a>
+          <a href="https://www.linkedin.com/in/genweb-technologies-94b36641b/" target="_blank" rel="noopener" title="LinkedIn">IN</a>
+        </div>
+      </div>
+      <div class="c-list reveal" style="transition-delay:.12s">
+        <div class="c-item"><span class="cl">Phone</span><a class="cv" href="tel:+918258892262">+91 8258892262</a></div>
+        <div class="c-item"><span class="cl">Email</span><a class="cv" href="mailto:genwebtechnologies@gmail.com">genwebtechnologies@gmail.com</a></div>
+        <div class="c-item"><span class="cl">Location</span><span class="cv">Agartala, Tripura, India</span></div>
+        <div class="c-item"><span class="cl">Headquarters</span><span class="cv">Corporate — GenWeb Technologies</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="giant">GENWEB<em>.tech</em></div>
+    <div class="foot-row">
+      <span>© 2026 GenWeb Technologies. All corporate rights reserved.</span>
+      <div class="foot-links">
+        <a href="#pricing">Service Cost</a>
+        <a href="#portfolio">Our Work</a>
+        <a href="#services">Extended Solutions</a>
+        <a href="https://wa.me/918258892262" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- E-COM PARTNER MODAL -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal()">✕</button>
+    <span class="m-eyebrow">Zero Upfront Investment Strategy</span>
+    <h3>E-Commerce <span class="serif">Partner Program</span></h3>
+    <p>আপনার কি কোনো প্রোডাক্ট বা বিজনেস আইডিয়া আছে কিন্তু ওয়েবসাইট তৈরি, লোগো ডিজাইন বা প্রফেশনাল মার্কেটিং বাজেট এর অভাবে শুরু করতে পারছেন না? <strong>GenWeb Technologies নিয়ে এসেছে সম্পূর্ণ ফ্রি বিজনেস লঞ্চিং সলিউশন!</strong></p>
+    <h4>আমরা আপনার জন্য যা যা করব:</h4>
+    <ul>
+      <li>এ-টু-জেড কমপ্লিট ই-কমার্স প্রফেশনাল ওয়েবসাইট তৈরি।</li>
+      <li>প্রিমিয়াম কোয়ালিটি ব্র্যান্ড লোগো এবং ব্যানার ডিজাইন।</li>
+      <li>সোশাল মিডিয়া পেজ সেটআপ ও কমপ্লিট ম্যানেজমেন্ট।</li>
+      <li>আপনার প্রোডাক্টের সেলস বাড়ানোর জন্য টার্গেটেড ফানেল মার্কেটিং।</li>
+    </ul>
+    <h4>৭% প্রফিট শেয়ারিং মডেল কিভাবে কাজ করে?</h4>
+    <p>এই পার্টনারশিপ প্রোগ্রামে যোগ দেওয়ার জন্য আপনাকে কোনো অগ্রিম ফি বা সেটআপ চার্জ দিতে হবে না। ওয়েবসাইট লাইভ হওয়ার পর এবং আমাদের মার্কেটিং এর মাধ্যমে <strong>আপনার প্রোডাক্ট বিক্রি হয়ে যখন নিট লাভ (Net Profit) আসবে, সেই লাভের মাত্র ৭% আমাদের সার্ভিস চার্জ হিসেবে শেয়ার করবেন।</strong> সেল না আসলে আমাদের কোনো ফি দিতে হবে না!</p>
+    <a href="#contact" class="apply" onclick="closeModal()">Apply Now →</a>
+  </div>
+</div>
+
+<script>
+/* ============ in-page navigation — runs FIRST, hrefs removed so the sandbox can't hijack them ============ */
+(function(){
+  function smoothTo(id){
+    const target=document.getElementById(id);
+    if(!target)return;
+    const y=target.getBoundingClientRect().top+window.pageYOffset-86;
+    window.scrollTo({top:Math.max(y,0),behavior:'smooth'});
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    const id=a.getAttribute('href').slice(1);
+    a.removeAttribute('href');           // no href = nothing for the preview sandbox to intercept
+    a.dataset.scroll=id;
+    a.style.cursor='pointer';
+    a.setAttribute('role','link');
+    a.setAttribute('tabindex','0');
+    a.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      smoothTo(id);
+      if(a.closest('.modal'))closeModal();
+    });
+    a.addEventListener('keydown',e=>{if(e.key==='Enter')smoothTo(id);});
+  });
+})();
+
+/* ============ THREE.JS — refined sculptural scene (isolated so a failure can't break the page) ============ */
+try{
+(function(){
+  const container = document.getElementById('three-canvas');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, .1, 100);
+  camera.position.set(0,0,15);
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff,.75));
+  const key = new THREE.DirectionalLight(0xffffff,1.1); key.position.set(4,6,8); scene.add(key);
+  const warm = new THREE.PointLight(0xE4590F,1.6,50); warm.position.set(9,-3,6); scene.add(warm);
+  const cool = new THREE.PointLight(0x3B82F6,1.3,50); cool.position.set(-9,5,4); scene.add(cool);
+
+  const group = new THREE.Group(); scene.add(group);
+
+  // hero sculpture: large glass-like torus knot, right side
+  const knot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(2.6,.72,220,36),
+    new THREE.MeshPhongMaterial({color:0xF6F3EC, shininess:120, specular:0xffffff, transparent:true, opacity:.94})
+  );
+  knot.position.set(6.2,.4,-2); group.add(knot);
+
+  // fine wireframe icosahedron, upper left
+  const wire = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(2.1,1),
+    new THREE.MeshBasicMaterial({color:0x0E1420, wireframe:true, transparent:true, opacity:.14})
+  );
+  wire.position.set(-7.5,3.4,-4); group.add(wire);
+
+  // small accent spheres
+  const sphA = new THREE.Mesh(new THREE.SphereGeometry(.55,40,40),
+    new THREE.MeshPhongMaterial({color:0xE4590F, shininess:100}));
+  sphA.position.set(2.4,-3.4,1); group.add(sphA);
+  const sphB = new THREE.Mesh(new THREE.SphereGeometry(.34,32,32),
+    new THREE.MeshPhongMaterial({color:0x3B82F6, shininess:100}));
+  sphB.position.set(8.6,4.2,0); group.add(sphB);
+  const ringT = new THREE.Mesh(new THREE.TorusGeometry(1.15,.05,20,90),
+    new THREE.MeshBasicMaterial({color:0xE4590F, transparent:true, opacity:.5}));
+  ringT.position.set(-5.6,-3.6,-1); ringT.rotation.x=1.1; group.add(ringT);
+
+  // subtle dust
+  const pGeo = new THREE.BufferGeometry();
+  const n=90, pos=new Float32Array(n*3);
+  for(let i=0;i<n*3;i++) pos[i]=(Math.random()-.5)*32;
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({color:0x0E1420,size:.05,transparent:true,opacity:.28}));
+  scene.add(dust);
+
+  let mx=0,my=0,tx=0,ty=0,scrollY=0;
+  window.addEventListener('mousemove',e=>{mx=(e.clientX/window.innerWidth-.5)*2;my=(e.clientY/window.innerHeight-.5)*2;});
+  window.addEventListener('scroll',()=>{scrollY=window.pageYOffset;},{passive:true});
+
+  const clock=new THREE.Clock();
+  (function animate(){
+    requestAnimationFrame(animate);
+    const t=clock.getElapsedTime();
+    if(!reduced){
+      knot.rotation.x=t*.12; knot.rotation.y=t*.16;
+      wire.rotation.y=t*.08; wire.rotation.z=t*.05;
+      ringT.rotation.z=t*.2;
+      sphA.position.y=-3.4+Math.sin(t*.7)*.35;
+      sphB.position.y=4.2+Math.sin(t*.9+1)*.3;
+      dust.rotation.y=t*.015;
+      tx+=(mx*.9-tx)*.035; ty+=(-my*.6-ty)*.035;
+      group.position.x=tx; group.position.y=ty;
+      camera.position.y=-scrollY*.003;
+    }
+    renderer.render(scene,camera);
+  })();
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+})();
+}catch(err){console.warn('3D scene unavailable:',err);}
+
+/* ============ nav + hero fade ============ */
+const navbar=document.getElementById('navbar');
+const heroContent=document.getElementById('heroContent');
+window.addEventListener('scroll',()=>{
+  const y=window.pageYOffset;
+  navbar.classList.toggle('scrolled',y>30);
+  heroContent.style.opacity=Math.max(1-y/560,0);
+  heroContent.style.transform=`translateY(${y*.14}px)`;
+},{passive:true});
+
+/* ============ reveal ============ */
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.14});
+document.querySelectorAll('.reveal,.step').forEach(el=>io.observe(el));
+
+/* ============ counters ============ */
+const cIO=new IntersectionObserver(es=>{es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target,target=+el.dataset.count,dur=1700,start=performance.now();
+  (function tick(now){
+    const p=Math.min((now-start)/dur,1);
+    el.textContent=Math.floor(target*(1-Math.pow(1-p,3)));
+    if(p<1)requestAnimationFrame(tick);
+  })(start);
+  cIO.unobserve(el);
+})},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>cIO.observe(el));
+
+/* ============ scrollspy: highlight active nav link ============ */
+const navAnchors=[...document.querySelectorAll('.nav-links a')];
+const spyTargets=navAnchors.map(a=>document.getElementById(a.dataset.scroll)).filter(Boolean);
+const spy=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      navAnchors.forEach(a=>a.classList.toggle('active',a.dataset.scroll===e.target.id));
+    }
+  });
+},{rootMargin:'-40% 0px -55% 0px'});
+spyTargets.forEach(s=>spy.observe(s));
+
+/* ============ modal ============ */
+function openModal(){document.getElementById('modalBg').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modalBg').classList.remove('open');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
